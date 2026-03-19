@@ -1,0 +1,7 @@
+.DS_Store
+/target
+**/*.rs.bk
+.idea
+cleora-light-rust.iml
+*.out
+*.so

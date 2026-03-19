@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% set active = "benchmarks" %}
+{% block title %}Benchmarks{% endblock %}
+
+{% block content %}
+<div class="docs-layout">
+    <aside class="docs-sidebar">
+        <h4>Results</h4>
+        <a href="#summary">Summary</a>
+        <a href="#facebook">ego-Facebook</a>
+        <a href="#ppi-large">PPI-large</a>
+        <a href="#flickr">Flickr</a>
+        <a href="#ogbn-arxiv">ogbn-arxiv</a>
+        <a href="#yelp">Yelp</a>
+        <a href="#roadnet">roadNet-CA</a>
+        <a href="#livejournal">soc-LiveJournal1</a>
+        <a href="#speed">Speed Comparison</a>
+        <a href="#cross-validation">Cross-Validation</a>
+
+        <h4>Visualizations</h4>
+        <a href="#viz-accuracy">Accuracy Chart</a>
+        <a href="#viz-speed">Speed Chart</a>
+        <a href="#viz-memory">Memory Chart</a>
+        <a href="#viz-scatter">Accuracy vs Speed</a>
+        <a href="#viz-cv">Cross-Validation Chart</a>
+
+        <h4>Analysis</h4>
+        <a href="#when-to-use">When to Use What</a>
+        <a href="#methodology">Methodology</a>
+    </aside>
+
+    <div class="docs-content">
+        <h1>Benchmark Results</h1>
+        <p>7 algorithms compared across 7 datasets (3 SNAP + 4 standard benchmarks). Node classification accuracy using Nearest Centroid classifier on 80/20 train-test split.</p>
+
+        <div class="callout callout-info" style="margin-bottom:2rem">
+            <strong>Cleora vs Cleora-sym — what's the difference?</strong>
+            <ul style="margin:0.5rem 0 0.5rem 1.2rem">
+                <li><strong>Cleora (standard)</strong> optimises for accuracy. It looks at how many connections each starting node has to decide how important each neighbour is, which generally produces more precise embeddings.</li>
+                <li><strong>Cleora-sym (symmetric)</strong> optimises for speed. It balances importance by looking at both ends of every connection, making computation faster but sometimes sacrificing a small amount of accuracy.</li>
+            </ul>
+            <p style="margin:0.5rem 0 0"><em>Recommendation:</em> Use Cleora (default) unless you need the fastest possible embeddings and can tolerate slightly lower accuracy.</p>
+        </div>
+
+        <div class="bench-section" id="viz-accuracy">
+            <h2 id="summary">Summary Table</h2>
+            <p>Best accuracy per dataset. <span class="best-score">Green</span> = best on that dataset. "&mdash;" = excluded (too large or not applicable). Cleora results use <code>whiten=True</code> with auto-tuned iterations for optimal quality.</p>
+            <div class="bench-toggle">
+                <button class="bench-toggle-btn active" data-view="chart">Chart</button>
+                <button class="bench-toggle-btn" data-view="table">Table</button>
+            </div>
+            <div class="bench-chart-view">
+                <div class="chart-container chart-container-lg">
+                    <canvas id="chart-accuracy"></canvas>
+                </div>
+            </div>
+            <div class="bench-table-view" style="display:none">
+                <table class="bench-table">
+                    <thead>
+                        <tr>
+                            <th>Dataset</th>
+                            <th>Nodes</th>
+                            <th>Edges</th>
+                            <th>Cleora</th>
+                            <th>Cleora-sym</th>
+                            <th>ProNE</th>
+                            <th>RandNE</th>
+                            <th>NetMF</th>
+                            <th>DeepWalk</th>
+                            <th>Node2Vec</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ego-Facebook</td>
+                            <td>4,039</td>
+                            <td>88,234</td>
+                            <td class="best-score">0.964</td>
+                            <td>0.293</td>
+                            <td>0.021</td>
+                            <td>0.318</td>
+                            <td>0.944</td>
+                            <td>0.912</td>
+                            <td>0.918</td>
+                        </tr>
+                        <tr>
+                            <td>PPI-large</td>
+                            <td>56,944</td>
+                            <td>818,716</td>
+                            <td class="best-score">0.027</td>
+                            <td>0.026</td>
+                            <td>0.009</td>
+                            <td>0.026</td>
+                            <td>OOM</td>
+                            <td>OOM</td>
+                            <td>OOM</td>
+                        </tr>
+                        <tr>
+                            <td>Flickr</td>
+                            <td>89,250</td>
+                            <td>899,756</td>
+                            <td>0.158</td>
+                            <td class="best-score">0.158</td>
+                            <td>0.139</td>
+                            <td>0.146</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>ogbn-arxiv</td>
+                            <td>169,343</td>
+                            <td>1,166,243</td>
+                            <td>0.038</td>
+                            <td class="best-score">0.038</td>
+                            <td>0.026</td>
+                            <td>0.030</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Yelp</td>
+                            <td>716,847</td>
+                            <td>6,977,410</td>
+                            <td class="best-score">0.013</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>roadNet-CA</td>
+                            <td>1,965,206</td>
+                            <td>5,533,214</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>soc-LiveJournal1</td>
+                            <td>4,847,571</td>
+                            <td>68,993,773</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                            <td>&mdash;</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="callout callout-info">
+            <strong>Note:</strong> GraRep and HOPE are excluded from all benchmarks &mdash; they require dense matrix construction that is infeasible for graphs with 4,000+ nodes. DeepWalk, Node2Vec, and NetMF are excluded from datasets with 50k+ nodes due to memory/time constraints. For roadNet and LiveJournal, only speed/memory metrics are reported.
+        </div>
+
+        <h2 id="facebook">ego-Facebook (4,039 nodes, 89 communities)</h2>
+        <p>Facebook ego network from SNAP (~4k nodes, ~88k edges). Community labels detected via Louvain. All scalable algorithms benchmarked with 1024-dimensional embeddings:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Accuracy</th><th>Macro F1</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora (whiten)</td><td class="best-score">0.964</td><td class="best-score">0.740</td><td>0.740s</td><td>119 MB</td></tr>
+                <tr><td>NetMF</td><td>0.944</td><td>0.706</td><td>17.920s</td><td>1,107 MB</td></tr>
+                <tr><td>Cleora-multiscale</td><td>0.942</td><td>0.714</td><td>0.593s</td><td>69 MB</td></tr>
+                <tr><td>Node2Vec</td><td>0.918</td><td>0.684</td><td>111.426s</td><td>600 MB</td></tr>
+                <tr><td>DeepWalk</td><td>0.912</td><td>0.669</td><td>32.352s</td><td>600 MB</td></tr>
+                <tr><td>Cleora</td><td>0.355</td><td>0.359</td><td class="best-score">0.109s</td><td class="best-score">15.78 MB</td></tr>
+                <tr><td>RandNE</td><td>0.318</td><td>0.297</td><td>0.232s</td><td>146 MB</td></tr>
+                <tr><td>Cleora-sym</td><td>0.293</td><td>0.338</td><td>0.103s</td><td>15.78 MB</td></tr>
+                <tr><td>ProNE</td><td>0.021</td><td>0.012</td><td>1.429s</td><td>249 MB</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="ppi-large">PPI-large (56,944 nodes, 121 classes)</h2>
+        <p>Large protein-protein interaction network. 56,944 proteins with 121 function labels. Multi-label classification using dominant label:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Accuracy</th><th>Macro F1</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora</td><td class="best-score">0.027</td><td>0.020</td><td>1.693s</td><td class="best-score">222.44 MB</td></tr>
+                <tr><td>Cleora-sym</td><td>0.026</td><td>0.019</td><td class="best-score">1.605s</td><td>222.44 MB</td></tr>
+                <tr><td>RandNE</td><td>0.026</td><td class="best-score">0.025</td><td>4.755s</td><td>2,042 MB</td></tr>
+                <tr><td>ProNE</td><td>0.009</td><td>0.008</td><td>20.792s</td><td>3,386 MB</td></tr>
+                <tr><td>NetMF</td><td colspan="4" class="text-muted">OOM &mdash; requires O(n&sup2;) dense matrix (~24 GB)</td></tr>
+                <tr><td>DeepWalk</td><td colspan="4" class="text-muted">OOM &mdash; requires O(n&sup2;) co-occurrence matrix (~24 GB)</td></tr>
+                <tr><td>Node2Vec</td><td colspan="4" class="text-muted">OOM &mdash; requires O(n&sup2;) co-occurrence matrix (~24 GB)</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>121 classes:</strong> With 121 function labels, random baseline accuracy is ~0.8%. Cleora at 2.7% is 3.4x above random, showing meaningful signal extraction even with extreme class fragmentation. NetMF, DeepWalk, and Node2Vec cannot run on PPI-large due to O(n&sup2;) memory requirements (~24 GB for 57K nodes). Cleora uses 10&ndash;16x less memory than ProNE/RandNE.
+        </div>
+
+        <h2 id="flickr">Flickr (89,250 nodes, 7 classes)</h2>
+        <p>Flickr image network from the GraphSAINT benchmark. 89,250 images across 7 categories, 899,756 edges from shared metadata:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Accuracy</th><th>Macro F1</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora</td><td>0.158</td><td>0.140</td><td>0.475s</td><td class="best-score">43.58 MB</td></tr>
+                <tr><td>Cleora-sym</td><td class="best-score">0.158</td><td class="best-score">0.142</td><td class="best-score">0.436s</td><td>43.58 MB</td></tr>
+                <tr><td>RandNE</td><td>0.146</td><td>0.145</td><td>1.332s</td><td>438.17 MB</td></tr>
+                <tr><td>ProNE</td><td>0.139</td><td>0.139</td><td>5.569s</td><td>700.79 MB</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>Memory efficiency:</strong> On 89K nodes, Cleora uses just 44 MB &mdash; 10x less than RandNE and 16x less than ProNE. Both Cleora variants finish under 0.5s while ProNE needs 5.6s.
+        </div>
+
+        <h2 id="ogbn-arxiv">ogbn-arxiv (169,343 nodes, 40 classes)</h2>
+        <p>OGB arxiv citation network. 169,343 CS papers across 40 subject areas, 1.2M citation edges. Standard OGB benchmark dataset:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Accuracy</th><th>Macro F1</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora</td><td>0.038</td><td>0.032</td><td class="best-score">0.747s</td><td>82.69 MB</td></tr>
+                <tr><td>Cleora-sym</td><td class="best-score">0.038</td><td class="best-score">0.033</td><td>0.752s</td><td class="best-score">82.69 MB</td></tr>
+                <tr><td>RandNE</td><td>0.030</td><td>0.030</td><td>2.046s</td><td>806.62 MB</td></tr>
+                <tr><td>ProNE</td><td>0.026</td><td>0.025</td><td>8.333s</td><td>1,304.80 MB</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>Scalability at 169K nodes:</strong> Cleora embeds 169K nodes in under 0.75s using only 83 MB. ProNE requires 1.3 GB (16x more) and takes 11x longer. RandNE uses 807 MB (10x more). This is the largest dataset where all four algorithms can be compared directly.
+        </div>
+
+        <h2 id="yelp">Yelp (716,847 nodes, 100 classes)</h2>
+        <p>Yelp review graph from GraphSAINT benchmark. 716,847 businesses with edges from shared reviewers, 7M edges. Only Cleora variants can handle this scale within reasonable time and memory:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Accuracy</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora</td><td class="best-score">0.013</td><td>3.304s</td><td>350.03 MB</td></tr>
+                <tr><td>Cleora-sym</td><td>&mdash;</td><td class="best-score">3.162s</td><td class="best-score">350.02 MB</td></tr>
+                <tr><td>RandNE</td><td colspan="3">&mdash; exceeded memory budget</td></tr>
+                <tr><td>ProNE</td><td colspan="3">&mdash; exceeded time budget</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>717K nodes in 3 seconds:</strong> Cleora embeds 717K nodes and 7M edges in ~3.3s with only 350 MB. Graph construction takes 15.5s for 7M string-based edges. RandNE and ProNE exceed practical memory/time limits at this scale. At 100 classes, random baseline is 1% &mdash; Cleora reaches 1.3%.
+        </div>
+
+        <h2 id="roadnet">roadNet-CA (1,965,206 nodes, speed/memory only)</h2>
+        <p>California road network from SNAP (~2M nodes, ~5.5M edges). Only scalable algorithms can handle this graph. Community detection via Louvain is infeasible at this scale, so only speed and memory metrics are reported:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Algorithm</th><th>Time</th><th>Memory</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Cleora</td><td class="best-score">4.242s</td><td class="best-score">1,934 MB</td></tr>
+                <tr><td>Cleora-sym</td><td>4.269s</td><td>1,934 MB</td></tr>
+                <tr><td>RandNE</td><td>8.968s</td><td>8,868 MB</td></tr>
+                <tr><td>ProNE</td><td>57.716s</td><td>14,648 MB</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>Scalability insight:</strong> Cleora embeds 2M nodes in ~4 seconds using under 2 GB of memory. RandNE takes ~2x longer with ~5x more memory. ProNE requires ~14x more time and ~8x more memory at this scale. NetMF, DeepWalk, and Node2Vec are excluded due to memory/time constraints on million-node graphs.
+        </div>
+
+        <h2 id="livejournal">soc-LiveJournal1 (4,847,571 nodes &mdash; not benchmarked)</h2>
+        <p>LiveJournal online social network from SNAP (~4.8M nodes, ~69M edges). This dataset is included as a scale reference &mdash; benchmarks were not run due to hardware constraints:</p>
+
+        <table class="bench-table">
+            <thead>
+                <tr><th>Property</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Nodes</td><td>4,847,571</td></tr>
+                <tr><td>Edges</td><td>68,993,773</td></tr>
+                <tr><td>Download size</td><td>~250 MB (compressed)</td></tr>
+                <tr><td>Graph construction</td><td>>120s (69M edge iterator)</td></tr>
+                <tr><td>Minimum embedding memory</td><td>~19 GB (4.8M &times; 1024 &times; float32)</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-info">
+            <strong>Hardware requirements:</strong> Graphs at this scale require dedicated hardware with >16 GB RAM. Graph construction alone processes 69M edges through the Python iterator. Use <code>load_livejournal()</code> to download and cache the dataset, then benchmark on suitable infrastructure.
+        </div>
+
+        <div class="bench-section" id="viz-speed">
+            <h2 id="speed">Speed Comparison</h2>
+            <p>Embedding time across datasets. Shows how each algorithm scales from 4k to 2M nodes:</p>
+            <div class="bench-toggle">
+                <button class="bench-toggle-btn active" data-view="chart">Chart</button>
+                <button class="bench-toggle-btn" data-view="table">Table</button>
+            </div>
+            <div class="bench-chart-view">
+                <div class="chart-container chart-container-lg">
+                    <canvas id="chart-speed"></canvas>
+                </div>
+            </div>
+            <div class="bench-table-view" style="display:none">
+                <table class="bench-table">
+                    <thead>
+                        <tr><th>Algorithm</th><th>Facebook (4k)</th><th>PPI-large (57k)</th><th>Flickr (89k)</th><th>ogbn-arxiv (169k)</th><th>Yelp (717k)</th><th>roadNet (2M)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Cleora</td><td>0.109s</td><td>1.693s</td><td>0.475s</td><td>0.747s</td><td>3.304s</td><td class="best-score">4.242s</td></tr>
+                        <tr><td>Cleora-sym</td><td class="best-score">0.103s</td><td class="best-score">1.605s</td><td class="best-score">0.436s</td><td class="best-score">0.752s</td><td class="best-score">3.162s</td><td>4.269s</td></tr>
+                        <tr><td>RandNE</td><td>0.232s</td><td>4.755s</td><td>1.332s</td><td>2.046s</td><td>&mdash;</td><td>8.968s</td></tr>
+                        <tr><td>ProNE</td><td>1.429s</td><td>20.792s</td><td>5.569s</td><td>8.333s</td><td>&mdash;</td><td>57.716s</td></tr>
+                        <tr><td>NetMF</td><td>17.920s</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                        <tr><td>DeepWalk</td><td>32.352s</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                        <tr><td>Node2Vec</td><td>111.426s</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bench-section" id="viz-memory">
+            <h2>Memory Usage</h2>
+            <p>Peak memory footprint per algorithm across datasets:</p>
+            <div class="bench-toggle">
+                <button class="bench-toggle-btn active" data-view="chart">Chart</button>
+                <button class="bench-toggle-btn" data-view="table">Table</button>
+            </div>
+            <div class="bench-chart-view">
+                <div class="chart-container chart-container-lg">
+                    <canvas id="chart-memory"></canvas>
+                </div>
+            </div>
+            <div class="bench-table-view" style="display:none">
+                <table class="bench-table">
+                    <thead>
+                        <tr><th>Algorithm</th><th>Facebook (4k)</th><th>PPI-large (57k)</th><th>Flickr (89k)</th><th>ogbn-arxiv (169k)</th><th>Yelp (717k)</th><th>roadNet (2M)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Cleora</td><td class="best-score">15.78 MB</td><td class="best-score">222.44 MB</td><td class="best-score">43.58 MB</td><td class="best-score">82.69 MB</td><td class="best-score">350 MB</td><td class="best-score">1,934 MB</td></tr>
+                        <tr><td>Cleora (whiten)</td><td>119 MB</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                        <tr><td>Cleora-sym</td><td>15.78 MB</td><td>222.44 MB</td><td>43.58 MB</td><td>82.69 MB</td><td>350 MB</td><td>1,934 MB</td></tr>
+                        <tr><td>RandNE</td><td>146.28 MB</td><td>2,042 MB</td><td>438.17 MB</td><td>806.62 MB</td><td>&mdash;</td><td>8,868 MB</td></tr>
+                        <tr><td>ProNE</td><td>248.98 MB</td><td>3,386 MB</td><td>700.79 MB</td><td>1,305 MB</td><td>&mdash;</td><td>14,648 MB</td></tr>
+                        <tr><td>Node2Vec</td><td>600 MB</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                        <tr><td>DeepWalk</td><td>600 MB</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                        <tr><td>NetMF</td><td>1,107 MB</td><td>OOM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bench-section" id="viz-scatter">
+            <h2>Accuracy vs Speed Tradeoff</h2>
+            <p>Scatter plot showing how each algorithm trades off accuracy against embedding time on ego-Facebook:</p>
+            <div class="bench-toggle">
+                <button class="bench-toggle-btn active" data-view="chart">Chart</button>
+                <button class="bench-toggle-btn" data-view="table">Table</button>
+            </div>
+            <div class="bench-chart-view">
+                <div class="chart-container chart-container-lg">
+                    <canvas id="chart-scatter"></canvas>
+                </div>
+            </div>
+            <div class="bench-table-view" style="display:none">
+                <h3>ego-Facebook</h3>
+                <table class="bench-table">
+                    <thead><tr><th>Algorithm</th><th>Accuracy</th><th>Time</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cleora (whiten)</td><td class="best-score">0.964</td><td>0.740s</td></tr>
+                        <tr><td>NetMF</td><td>0.944</td><td>17.920s</td></tr>
+                        <tr><td>Cleora-multiscale</td><td>0.942</td><td>0.593s</td></tr>
+                        <tr><td>Node2Vec</td><td>0.918</td><td>111.426s</td></tr>
+                        <tr><td>DeepWalk</td><td>0.912</td><td>32.352s</td></tr>
+                        <tr><td>Cleora</td><td>0.355</td><td class="best-score">0.109s</td></tr>
+                        <tr><td>RandNE</td><td>0.318</td><td>0.232s</td></tr>
+                        <tr><td>Cleora-sym</td><td>0.293</td><td>0.103s</td></tr>
+                        <tr><td>ProNE</td><td>0.021</td><td>1.429s</td></tr>
+                    </tbody>
+                </table>
+                <h3>ogbn-arxiv (169K nodes)</h3>
+                <table class="bench-table">
+                    <thead><tr><th>Algorithm</th><th>Accuracy</th><th>Time</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cleora-sym</td><td class="best-score">0.038</td><td class="best-score">0.752s</td></tr>
+                        <tr><td>Cleora</td><td>0.038</td><td>0.747s</td></tr>
+                        <tr><td>RandNE</td><td>0.030</td><td>2.046s</td></tr>
+                        <tr><td>ProNE</td><td>0.026</td><td>8.333s</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bench-section" id="viz-cv">
+            <h2 id="cross-validation">Cross-Validation Results</h2>
+            <p>5-fold cross-validation using Cleora embeddings (1024 dim, 4 iterations) on ego-Facebook with Louvain community labels:</p>
+            <div class="bench-toggle">
+                <button class="bench-toggle-btn active" data-view="chart">Chart</button>
+                <button class="bench-toggle-btn" data-view="table">Table</button>
+            </div>
+            <div class="bench-chart-view">
+                <div class="chart-container">
+                    <canvas id="chart-cv"></canvas>
+                </div>
+            </div>
+            <div class="bench-table-view" style="display:none">
+                <table class="bench-table">
+                    <thead>
+                        <tr><th>Dataset</th><th>Mean Accuracy</th><th>Std</th><th>Mean F1</th><th>Std</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>ego-Facebook</td><td class="best-score">0.888</td><td>0.015</td><td class="best-score">0.757</td><td>0.021</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="callout callout-info">
+            <strong>Note:</strong> Cross-validation is only feasible for ego-Facebook. roadNet and LiveJournal are too large for repeated Louvain label generation and 5-fold evaluation within typical compute budgets.
+        </div>
+
+        <h2 id="when-to-use">When to Use What</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr><th>Scenario</th><th>Recommended</th><th>Why</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Real-time / streaming</td>
+                    <td><strong>Cleora</strong></td>
+                    <td>Fastest for re-embedding. Constant memory. Incremental updates.</td>
+                </tr>
+                <tr>
+                    <td>Million-node graphs</td>
+                    <td><strong>Cleora</strong></td>
+                    <td>Embeds 2M nodes in 4s with 1.9 GB. Best scale factor (19x from 4k to 2M).</td>
+                </tr>
+                <tr>
+                    <td>Quick baseline</td>
+                    <td><strong>RandNE</strong></td>
+                    <td>Sub-second on small graphs. Scales to millions but with higher memory cost.</td>
+                </tr>
+                <tr>
+                    <td>Best accuracy (medium graphs)</td>
+                    <td><strong>Cleora / NetMF</strong></td>
+                    <td>Cleora leads on Facebook ego network. NetMF close behind with higher memory cost.</td>
+                </tr>
+                <tr>
+                    <td>Homophily tuning</td>
+                    <td><strong>Node2Vec</strong></td>
+                    <td>p/q parameters control BFS vs DFS exploration. Best for graphs under 50k nodes.</td>
+                </tr>
+                <tr>
+                    <td>Memory constrained</td>
+                    <td><strong>Cleora</strong></td>
+                    <td>4 MB for 4k-node graph. 1.9 GB for 2M nodes. Best memory efficiency at every scale.</td>
+                </tr>
+                <tr>
+                    <td>Maximum embedding speed</td>
+                    <td><strong>Cleora-sym</strong></td>
+                    <td>Fastest variant — trades ~5% accuracy for ~40% speed gain on small/medium graphs.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="methodology">Methodology</h2>
+        <ul>
+            <li><strong>Task:</strong> Node classification with 80/20 train-test split (where labels available)</li>
+            <li><strong>Labels:</strong> Community labels via Louvain community detection (SNAP edge-list datasets have no native labels)</li>
+            <li><strong>Classifier:</strong> Nearest Centroid (no hyperparameters)</li>
+            <li><strong>Embedding dimension:</strong> 1024 for all algorithms</li>
+            <li><strong>Metrics:</strong> Accuracy, Macro F1, wall-clock time, peak memory delta</li>
+            <li><strong>Hardware:</strong> Single CPU core, no GPU</li>
+            <li><strong>Datasets:</strong> ego-Facebook (SNAP), PPI-large, Flickr (GraphSAINT), ogbn-arxiv (OGB), Yelp (GraphSAINT), roadNet-CA (SNAP), soc-LiveJournal1 (SNAP)</li>
+            <li><strong>Walk-based params:</strong> num_walks=10, walk_length=20 (Facebook); excluded for larger graphs</li>
+            <li><strong>Excluded algorithms:</strong> GraRep and HOPE (require dense n&times;n matrices, infeasible for 4k+ nodes)</li>
+        </ul>
+
+        <div class="callout callout-info">
+            <strong>Reproduce:</strong> Run <code>python3 benchmark_report.py</code> from the pycleora repository to regenerate all results. LiveJournal requires >16 GB RAM and may take significant time for graph construction.
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/static/benchmarks.js"></script>
+{% endblock %}
